@@ -1,0 +1,4 @@
+minetest.wasm
+minetest.js
+minetest.worker.js
+packs/
