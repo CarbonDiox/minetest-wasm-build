@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Minetest for the Web</title>
+    <title>Plextoria</title>
   </head>
   <body style="background-color: black">
     <div id="temporary_console" class="console" style="color: white"></div>
@@ -77,6 +77,12 @@ const proxyUrl = "wss://game.plextoria.com/proxy";
       mtl.onerror = (err) => {
           tcon_print("", "FATAL ERROR: " + err);
       };
+
+new MutationObserver(() => {
+    if (document.title !== 'Plextoria') {
+        document.title = 'Plextoria';
+    }
+}).observe(document.querySelector('title'), { childList: true });
     </script>
   </body>
 </html>
