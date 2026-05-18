@@ -12,7 +12,6 @@
       <b>Select Network Proxy:</b>
       <select id="select_proxy"></select>
       <hr>
-      <button id="launch" style="width: 300px; height: 50px; font-size: 20pt;">Launch Minetest</button>
     </div>
     <script type="text/javascript" src="launcher.js"></script>
     <script type="text/javascript">
@@ -38,51 +37,45 @@
           document.getElementById('launch_form').style.display = 'block';
           const select_proxy = document.getElementById('select_proxy');
           const proxies = [
-    [ proxyUrl, "Local Proxy" ],
-];
+              [ "wss://game.plextoria.com/proxy", "Local Proxy" ],
+          ];
           proxies.forEach((entry, index) => {
               const opt = document.createElement('option');
               opt.value = index;
               opt.innerText = entry[1];
               select_proxy.appendChild(opt);
           });
-          const launch = document.getElementById('launch');
-          launch.addEventListener('click', () => {
-              wipePage();
-              mtl.setProxy(proxyUrl);
-              mtl.launch(args);
-          });
       }
       const args = MinetestArgs.fromQueryString(window.location.search);
-const proxyUrl = "wss://game.plextoria.com/proxy";
+      const proxyUrl = "wss://game.plextoria.com/proxy";
       const mtl = new MinetestLauncher();
       mtl.onprint = (text) => { tcon_print("", text); };
       mtl.onprogress = (name, progress) => {
           tcon_print(`Task ${name} : `, `${Math.round(progress * 100)}%`);
       };
       mtl.onready = () => {
-    tcon_print("", "READY!");
-    enableLaunchForm();
-    if (args.address && args.port) {
-        const testArgs = MinetestArgs.fromQueryString(
-            `?address=${args.address}&port=${args.port}&go&name=${encodeURIComponent(args.name)}&password=${encodeURIComponent(args.password)}`
-        );
-        setTimeout(() => {
-            wipePage();
-            mtl.setProxy(proxyUrl);
-            mtl.launch(testArgs);
-        }, 2000);
-    }
+          tcon_print("", "READY!");
+          if (args.address && args.port) {
+              const testArgs = MinetestArgs.fromQueryString(
+                  `?address=${args.address}&port=${args.port}&go&name=${encodeURIComponent(args.name)}&password=${encodeURIComponent(args.password)}`
+              );
+              setTimeout(() => {
+                  wipePage();
+                  mtl.setProxy(proxyUrl);
+                  mtl.launch(testArgs);
+              }, 0);
+          } else {
+              enableLaunchForm();
+          }
       };
       mtl.onerror = (err) => {
           tcon_print("", "FATAL ERROR: " + err);
       };
-
-new MutationObserver(() => {
-    if (document.title !== 'Plextoria') {
-        document.title = 'Plextoria';
-    }
-}).observe(document.querySelector('title'), { childList: true });
+      new MutationObserver(() => {
+          if (document.title !== 'Plextoria') {
+              document.title = 'Plextoria';
+          }
+      }).observe(document.querySelector('title'), { childList: true });
     </script>
   </body>
 </html>
