@@ -49,6 +49,7 @@
       const args = MinetestArgs.fromQueryString(window.location.search);
       const proxyUrl = "wss://game.plextoria.com/proxy";
       const mtl = new MinetestLauncher();
+      mtl.setMinetestConf("doubletap_jump = true\n");
       mtl.onprint = (text) => { tcon_print("", text); };
       mtl.onprogress = (name, progress) => {
           tcon_print(`Task ${name} : `, `${Math.round(progress * 100)}%`);
@@ -56,14 +57,29 @@
       mtl.onready = () => {
           tcon_print("", "READY!");
           if (args.address && args.port) {
-              const testArgs = MinetestArgs.fromQueryString(
-                  `?address=${args.address}&port=${args.port}&go&name=${encodeURIComponent(args.name)}&password=${encodeURIComponent(args.password)}`
-              );
-              setTimeout(() => {
-                  wipePage();
-                  mtl.setProxy(proxyUrl);
-                  mtl.launch(testArgs);
-              }, 0);
+              tcon_print("", "Authenticating...");
+              fetch("https://plextoria.com/api/play-token/redeem", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ token: args.password, username: args.name }),
+              })
+              .then(res => {
+                  if (!res.ok) throw new Error("Authentication failed. Please close this tab and try again.");
+                  return res.json();
+              })
+              .then(data => {
+                  const testArgs = MinetestArgs.fromQueryString(
+                      `?address=${args.address}&port=${args.port}&go&name=${encodeURIComponent(args.name)}&password=${encodeURIComponent(data.password)}`
+                  );
+                  setTimeout(() => {
+                      wipePage();
+                      mtl.setProxy(proxyUrl);
+                      mtl.launch(testArgs);
+                  }, 0);
+              })
+              .catch(err => {
+                  tcon_print("", "FATAL ERROR: " + err.message);
+              });
           } else {
               enableLaunchForm();
           }
